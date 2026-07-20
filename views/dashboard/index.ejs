@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  </head>
+  <body>
+    <%- include('../layouts/navbar.ejs') %>
+    <div class="page-wrapper">
+      <div class="container-wide">
+        <h1>Dashboard</h1>
+        <p class="subtitle">Selamat datang, <strong><%= session.user.nama_lengkap %></strong> — ringkasan aktivitas terbaru.</p>
+
+        <div class="stats-grid">
+          <div class="stat-card stat-bg-blue">
+            <div class="stat-label">Disposisi Pending</div>
+            <div class="stat-value"><%= pendingDisposisiCount %></div>
+            <div class="stat-change">Belum dibaca</div>
+          </div>
+
+          <% if (userRole === 'pimpinan' || userRole === 'admin') { %>
+            <div class="stat-card stat-bg-yellow">
+              <div class="stat-label">Approval Pending</div>
+              <div class="stat-value"><%= pendingApprovalCount %></div>
+              <div class="stat-change">Menunggu persetujuan</div>
+            </div>
+          <% } %>
+
+          <div class="stat-card stat-bg-green">
+            <div class="stat-label">Status User</div>
+            <div class="stat-value" style="font-size:20px;"><%= userRole %></div>
+            <div class="stat-change">Aktif</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 style="margin:0;">Aktivitas Terbaru</h2>
+          </div>
+          <div class="card-body">
+            <% if (!recentActivity || recentActivity.length === 0) { %>
+              <div class="empty-state">
+                <div class="icon">📭</div>
+                <p>Belum ada aktivitas</p>
+              </div>
+            <% } else { %>
+              <div class="timeline">
+                <% recentActivity.forEach(activity => { %>
+                  <div class="timeline-item">
+                    <div class="timeline-title">
+                      <span class="badge <%= activity.type === 'masuk' ? 'badge-info' : 'badge-purple' %> badge-sm">
+                        <%= activity.type === 'masuk' ? 'Masuk' : 'Keluar' %>
+                      </span>
+                      <%= activity.label %>
+                    </div>
+                    <div class="timeline-desc"><%= activity.perihal.substring(0, 80) %>...</div>
+                    <div class="timeline-time"><%= new Date(activity.time).toLocaleString('id-ID') %></div>
+                  </div>
+                <% }); %>
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+        <div style="margin-top:20px;" class="btn-group">
+          <a href="/surat-masuk" class="btn btn-primary">→ Surat Masuk</a>
+          <a href="/surat-keluar" class="btn btn-outline">→ Surat Keluar</a>
+          <a href="/disposisi" class="btn btn-outline">→ Disposisi Saya</a>
+          <a href="/tembusan" class="btn btn-outline">→ Tembusan</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification Widget -->
+    <div style="position:fixed;bottom:20px;right:20px;width:56px;height:56px;border-radius:50%;background:#1a56db;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 15px rgba(0,0,0,0.1);cursor:pointer;z-index:999;border:none;" id="notifBell">
+      🔔
+      <div id="notifBadge" style="position:absolute;top:-4px;right:-4px;background:#dc2626;color:#fff;width:22px;height:22px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:11px;font-weight:700;">0</div>
+    </div>
+    <div id="notifPanel" style="position:fixed;bottom:84px;right:20px;width:320px;background:#fff;border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,0.15);max-height:400px;overflow-y:auto;z-index:999;display:none;">
+      <div style="padding:14px;border-bottom:1px solid #e5e7eb;font-weight:600;font-size:14px;">Notifikasi</div>
+      <div id="notifList"></div>
+    </div>
+
+    <script>
+      const socket = io();
+      let notifications = [];
+      const userId = '<%= session.user.id %>';
+      socket.emit('join-user', userId);
+      socket.on('new-disposisi', (d) => { addNotification('Disposisi Baru', d.instruksi.substring(0,40)); });
+      socket.on('approval-update', (d) => { addNotification('Update Approval', d.status); });
+      function addNotification(t,m) {
+        notifications.unshift({id:Date.now(),title:t,message:m,time:new Date().toLocaleTimeString('id-ID'),read:false});
+        if (notifications.length>10) notifications.pop();
+        updateNotifUI();
+      }
+      function updateNotifUI() {
+        const unread = notifications.filter(n=>!n.read).length;
+        const badge = document.getElementById('notifBadge');
+        badge.textContent = unread; badge.style.display = unread>0 ? 'flex' : 'none';
+        document.getElementById('notifList').innerHTML = notifications.map(n=>
+          `<div style="padding:12px;border-bottom:1px solid #e5e7eb;font-size:13px;${!n.read?'background:#eff6ff;border-left:3px solid #1a56db;':''}">
+            <strong>${n.title}</strong><p style="margin:4px 0 0;color:#6b7280;font-size:12px;">${n.message}</p>
+            <div style="color:#9ca3af;font-size:11px;margin-top:4px;">${n.time}</div>
+          </div>`
+        ).join('');
+      }
+      document.getElementById('notifBell').onclick = () => {
+        const p = document.getElementById('notifPanel');
+        p.style.display = p.style.display==='none'?'block':'none';
+        notifications.forEach(n=>n.read=true); updateNotifUI();
+      };
+      document.addEventListener('click', e => {
+        if (!e.target.closest('#notifBell')&&!e.target.closest('#notifPanel'))
+          document.getElementById('notifPanel').style.display='none';
+      });
+    </script>
+  </body>
+</html>

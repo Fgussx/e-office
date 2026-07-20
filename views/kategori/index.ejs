@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <%- include('../layouts/navbar.ejs') %>
+    <div class="page-wrapper">
+      <div class="container-wide">
+        <h1><%= title %></h1>
+        <p class="subtitle">Kelola kategori surat</p>
+
+        <% if (message) { %>
+          <div class="alert alert-success"><%= message %></div>
+        <% } %>
+
+        <div style="margin-bottom:16px;">
+          <a href="/kategori-surat/tambah" class="btn btn-primary">+ Tambah Kategori</a>
+        </div>
+
+        <div class="card">
+          <% if (!kategori || kategori.length === 0) { %>
+            <div class="empty-state">
+              <div class="icon">📁</div>
+              <p>Belum ada kategori surat.</p>
+            </div>
+          <% } else { %>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Kode</th>
+                    <th>Nama Kategori</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% kategori.forEach(k => { %>
+                    <tr>
+                      <td data-label="Kode"><%= k.kode_kategori %></td>
+                      <td data-label="Nama"><%= k.nama_kategori %></td>
+                      <td data-label="Aksi">
+                        <a href="/kategori-surat/<%= k.id %>" class="btn btn-xs btn-primary">Lihat</a>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
+
+
+
+
+
+
+

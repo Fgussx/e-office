@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <% if (session && session.user) { %>
+      <%- include('layouts/navbar.ejs') %>
+    <% } %>
+    <div class="page-wrapper">
+      <div class="container-wide" style="text-align:center;padding-top:60px;">
+        <% if (session && session.user) { %>
+          <div style="font-size:64px;margin-bottom:16px;">📋</div>
+          <h1>E-Office Inalite</h1>
+          <p style="font-size:16px;color:#6b7280;">Selamat datang kembali, <strong><%= session.user.nama_lengkap %></strong></p>
+          <div class="btn-group" style="justify-content:center;margin-top:24px;">
+            <a href="/dashboard" class="btn btn-primary">Ke Dashboard →</a>
+            <a href="/surat-masuk" class="btn btn-outline">Surat Masuk</a>
+            <a href="/surat-keluar" class="btn btn-outline">Surat Keluar</a>
+          </div>
+        <% } else { %>
+          <div style="font-size:72px;margin-bottom:16px;">📋</div>
+          <h1>E-Office Inalite</h1>
+          <p style="font-size:16px;color:#6b7280;"><%= message %></p>
+          <a href="/login" class="btn btn-primary" style="margin-top:16px;">Login →</a>
+        <% } %>
+      </div>
+    </div>
+  </body>
+</html>
+

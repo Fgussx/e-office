@@ -1,0 +1,29 @@
+<div class="topbar">
+  <div class="topbar-inner">
+    <a href="/" class="topbar-brand">📋 e-Office</a>
+    <button class="mobile-menu-toggle" onclick="document.querySelector('.topbar-nav-menu').classList.toggle('mobile-visible')">☰</button>
+    <nav class="topbar-nav topbar-nav-menu">
+      <a href="/dashboard">Dashboard</a>
+      <a href="/analytics">Analytics</a>
+      <a href="/search">Cari</a>
+      <a href="/surat-masuk">Masuk</a>
+      <a href="/surat-keluar">Keluar</a>
+      <a href="/disposisi">Disposisi</a>
+      <a href="/tembusan">Tembusan</a>
+      <% if (typeof session !== 'undefined' && session && session.user && session.user.role === 'admin') { %>
+        <a href="/users">Users</a>
+        <a href="/kategori-surat">Kategori</a>
+        <a href="/audit-logs">Audit</a>
+        <a href="/bi-dashboard">BI</a>
+      <% } %>
+    </nav>
+    <% if (typeof session !== 'undefined' && session && session.user) { %>
+      <div class="topbar-nav topbar-nav-user">
+        <span class="topbar-user"><%= session.user.nama_lengkap %></span>
+        <a href="/set-lang/id" style="font-size:11px;">ID</a>
+        <a href="/set-lang/en" style="font-size:11px;">EN</a>
+        <a href="/logout" class="topbar-logout">Logout</a>
+      </div>
+    <% } %>
+  </div>
+</div>

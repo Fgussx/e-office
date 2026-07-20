@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <%- include('../layouts/navbar.ejs') %>
+    <div class="page-wrapper">
+      <div class="container-wide">
+        <h1>Disposisi Saya</h1>
+        <p class="subtitle">Instruksi dan disposisi yang ditujukan kepada Anda</p>
+
+        <% if (unreadCount > 0) { %>
+          <div class="alert alert-danger"><strong><%= unreadCount %></strong> disposisi belum dibaca</div>
+        <% } %>
+
+        <div class="card">
+          <% if (!disposisi || disposisi.length === 0) { %>
+            <div class="empty-state"><div class="icon">📋</div><p>Belum ada disposisi</p></div>
+          <% } else { %>
+            <% disposisi.forEach(d => { %>
+              <div style="padding:16px;border:1px solid #e5e7eb;border-radius:8px;margin-bottom:12px;<%= d.status_baca === 'belum' ? 'background:#eff6ff;border-left:4px solid #3b82f6;' : '' %>">
+                <div style="display:flex;justify-content:space-between;align-items:start;">
+                  <div style="flex:1;">
+                    <div style="font-weight:600;font-size:14px;margin-bottom:6px;"><%= d.instruksi %></div>
+                    <div style="display:flex;gap:8px;font-size:12px;color:#6b7280;margin-bottom:6px;flex-wrap:wrap;">
+                      <span class="badge badge-sm badge-info"><%= d.sifat %></span>
+                      <% if (d.catatan) { %><span style="color:#92400e;">✏ <%= d.catatan %></span><% } %>
+                    </div>
+                    <div style="font-size:11px;color:#9ca3af;"><%= new Date(d.tanggal_disposisi).toLocaleString('id-ID') %></div>
+                  </div>
+                  <% if (d.status_baca === 'belum') { %>
+                    <button onclick="markAsRead(<%= d.id %>)" class="btn btn-sm btn-primary" style="margin-left:12px;">Tandai Baca</button>
+                  <% } else { %>
+                    <span class="badge badge-sm badge-success">Sudah Dibaca</span>
+                  <% } %>
+                </div>
+              </div>
+            <% }); %>
+          <% } %>
+        </div>
+      </div>
+    </div>
+    <script>
+      function markAsRead(id) {
+        fetch(`/disposisi/${id}/baca`, {method:'PUT',headers:{'Content-Type':'application/json'}})
+          .then(()=>location.reload());
+      }
+    </script>
+  </body>
+</html>
+
