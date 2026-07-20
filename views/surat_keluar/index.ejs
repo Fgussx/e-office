@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <%- include('../layouts/navbar.ejs') %>
+    <div class="page-wrapper">
+      <div class="container-wide">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <h1>Surat Keluar</h1>
+            <p class="subtitle">Kelola surat yang dikirim</p>
+          </div>
+          <a href="/surat-keluar/tambah" class="btn btn-primary">+ Tambah</a>
+        </div>
+
+        <div class="filter-bar">
+          <a href="/surat-keluar" class="<%= !statusFilter ? 'active' : '' %>">Semua</a>
+          <a href="/surat-keluar?status=draft" class="<%= statusFilter === 'draft' ? 'active' : '' %>">Draft</a>
+          <a href="/surat-keluar?status=proses" class="<%= statusFilter === 'proses' ? 'active' : '' %>">Proses</a>
+          <a href="/surat-keluar?status=disetujui" class="<%= statusFilter === 'disetujui' ? 'active' : '' %>">Disetujui</a>
+          <a href="/surat-keluar?status=ditolak" class="<%= statusFilter === 'ditolak' ? 'active' : '' %>">Ditolak</a>
+          <div class="filter-spacer"></div>
+          <div class="filter-actions">
+            <a href="/export/surat-keluar/pdf" class="btn btn-outline btn-sm" target="_blank">📥 Export PDF</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <% if (!surat || surat.length === 0) { %>
+            <div class="empty-state">
+              <div class="icon">📨</div>
+              <p>Belum ada surat keluar</p>
+              <a href="/surat-keluar/tambah" class="btn btn-primary">Buat Surat</a>
+            </div>
+          <% } else { %>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No. Surat</th>
+                    <th>Tujuan</th>
+                    <th>Perihal</th>
+                    <th>Tanggal</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% surat.forEach(s => { %>
+                    <tr>
+                      <td data-label="No. Surat"><a href="/surat-keluar/<%= s.id %>"><%= s.no_surat %></a></td>
+                      <td data-label="Tujuan"><%= s.tujuan_surat %></td>
+                      <td data-label="Perihal"><%= s.perihal.substring(0,50) %>...</td>
+                      <td data-label="Tanggal"><%= new Date(s.tanggal_surat).toLocaleDateString('id-ID') %></td>
+                      <td data-label="Status">
+                        <% let badgeCls='badge-gray'; let lbl='Draft';
+                          if(s.status_approval==='proses'){badgeCls='badge-warning';lbl='Proses';}
+                          else if(s.status_approval==='disetujui'){badgeCls='badge-success';lbl='Disetujui';}
+                          else if(s.status_approval==='ditolak'){badgeCls='badge-danger';lbl='Ditolak';} %>
+                        <span class="badge <%= badgeCls %>"><%= lbl %></span>
+                      </td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
+

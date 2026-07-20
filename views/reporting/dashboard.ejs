@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <div class="card" style="margin-bottom: 16px;">
+        <a href="/" style="font-weight: bold; color: #2563eb;">← Kembali ke Home</a>
+      </div>
+    </div>
+
+    <div class="container">
+      <h1><%= title %></h1>
+      <p style="color: #64748b; margin-bottom: 16px;">Periode: <%= dateFrom %> - <%= dateTo %></p>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
+        <div class="card" style="background: linear-gradient(135deg, #dbeafe 0%, #e0f2fe 100%); border-left: 4px solid #0284c7;">
+          <p style="margin: 0; color: #0c4a6e; font-size: 12px; font-weight: bold;">Surat Masuk</p>
+          <p style="margin: 12px 0 0 0; font-size: 32px; font-weight: bold; color: #0c4a6e;"><%= summary.suratMasuk %></p>
+        </div>
+
+        <div class="card" style="background: linear-gradient(135deg, #e9d5ff 0%, #f3e8ff 100%); border-left: 4px solid #a855f7;">
+          <p style="margin: 0; color: #581c87; font-size: 12px; font-weight: bold;">Surat Keluar</p>
+          <p style="margin: 12px 0 0 0; font-size: 32px; font-weight: bold; color: #581c87;"><%= summary.suratKeluar %></p>
+        </div>
+
+        <div class="card" style="background: linear-gradient(135deg, #d1fae5 0%, #c6f6d5 100%); border-left: 4px solid #10b981;">
+          <p style="margin: 0; color: #065f46; font-size: 12px; font-weight: bold;">Disetujui</p>
+          <p style="margin: 12px 0 0 0; font-size: 32px; font-weight: bold; color: #065f46;"><%= summary.suratDisetujui %></p>
+        </div>
+
+        <div class="card" style="background: linear-gradient(135deg, #fef3c7 0%, #fef08a 100%); border-left: 4px solid #f59e0b;">
+          <p style="margin: 0; color: #92400e; font-size: 12px; font-weight: bold;">Total Disposisi</p>
+          <p style="margin: 12px 0 0 0; font-size: 32px; font-weight: bold; color: #92400e;"><%= summary.totalDisposisi %></p>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 16px; margin-bottom: 24px;">
+        <div class="card">
+          <h2 style="margin-top: 0;">Performance Rate</h2>
+          <div style="padding: 16px; background: #f9fafb; border-radius: 8px;">
+            <p style="margin: 0 0 12px 0; font-size: 14px;">
+              <strong>Disposisi Rate:</strong> 
+              <span style="float: right; background: #dbeafe; color: #0c4a6e; padding: 4px 8px; border-radius: 4px; font-weight: bold;">
+                <%= distribution.disposisiRate %>%
+              </span>
+            </p>
+            <p style="margin: 0; font-size: 14px;">
+              <strong>Approval Rate:</strong>
+              <span style="float: right; background: #d1fae5; color: #065f46; padding: 4px 8px; border-radius: 4px; font-weight: bold;">
+                <%= distribution.approvalRate %>%
+              </span>
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-top: 0;">Top Kategori</h2>
+          <% if (topCategories && topCategories.length > 0) { %>
+            <% topCategories.forEach((cat, idx) => { %>
+              <div style="padding: 8px 0; border-bottom: 1px solid #e7e9f2; display: flex; justify-content: space-between; font-size: 13px;">
+                <span><%= idx + 1 %>. <%= cat.category %></span>
+                <strong style="color: #2563eb;"><%= cat.count %></strong>
+              </div>
+            <% }); %>
+          <% } else { %>
+            <p style="color: #64748b; font-size: 12px;">Tidak ada data</p>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top: 0;">Recent Activity</h2>
+        <% if (recentActivity && recentActivity.length > 0) { %>
+          <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+              <thead>
+                <tr style="border-bottom: 2px solid #e7e9f2;">
+                  <th style="text-align: left; padding: 8px; font-weight: bold;">Action</th>
+                  <th style="text-align: left; padding: 8px; font-weight: bold;">Resource</th>
+                  <th style="text-align: left; padding: 8px; font-weight: bold;">Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% recentActivity.forEach(act => { %>
+                  <tr style="border-bottom: 1px solid #e7e9f2;">
+                    <td style="padding: 8px;"><%= act.action %></td>
+                    <td style="padding: 8px;"><%= act.resource %></td>
+                    <td style="padding: 8px; color: #64748b;"><%= new Date(act.timestamp).toLocaleString('id-ID') %></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <p style="color: #64748b;">Tidak ada activity</p>
+        <% } %>
+      </div>
+    </div>
+  </body>
+</html>
+
+

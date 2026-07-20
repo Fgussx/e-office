@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <%- include('../layouts/navbar.ejs') %>
+    <div class="page-wrapper">
+      <div class="container-wide">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <h1>Surat Masuk</h1>
+            <p class="subtitle">Kelola surat yang diterima</p>
+          </div>
+          <a href="/surat-masuk/tambah" class="btn btn-primary">+ Tambah</a>
+        </div>
+
+        <div class="filter-bar">
+          <a href="/surat-masuk" class="<%= !statusFilter ? 'active' : '' %>">Semua</a>
+          <a href="/surat-masuk?status=belum" class="<%= statusFilter === 'belum' ? 'active' : '' %>">Belum Disposisi</a>
+          <a href="/surat-masuk?status=sudah" class="<%= statusFilter === 'sudah' ? 'active' : '' %>">Sudah Disposisi</a>
+          <div class="filter-spacer"></div>
+          <div class="filter-actions">
+            <a href="/export/surat-masuk/pdf" class="btn btn-outline btn-sm" target="_blank">📥 Export PDF</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <% if (!surat || surat.length === 0) { %>
+            <div class="empty-state">
+              <div class="icon">📬</div>
+              <p>Belum ada surat masuk</p>
+              <a href="/surat-masuk/tambah" class="btn btn-primary">Input Surat Pertama</a>
+            </div>
+          <% } else { %>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No. Agenda</th>
+                    <th>Asal Surat</th>
+                    <th>Perihal</th>
+                    <th>Tanggal</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% surat.forEach(s => { %>
+                    <tr>
+                      <td data-label="No. Agenda"><a href="/surat-masuk/<%= s.id %>"><%= s.no_agenda %></a></td>
+                      <td data-label="Asal Surat"><%= s.asal_surat %></td>
+                      <td data-label="Perihal"><%= s.perihal.substring(0, 50) %>...</td>
+                      <td data-label="Tanggal"><%= new Date(s.tanggal_diterima).toLocaleDateString('id-ID') %></td>
+                      <td data-label="Status">
+                        <span class="badge <%= s.status_disposisi === 'sudah' ? 'badge-success' : 'badge-warning' %>">
+                          <%= s.status_disposisi === 'sudah' ? 'Sudah' : 'Belum' %>
+                        </span>
+                      </td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
+
